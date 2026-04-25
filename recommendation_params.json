@@ -1,0 +1,25 @@
+{
+  "exact_match": {
+    "enabled": true,
+    "tolerance_cm": 3
+  },
+  "weighted_match": {
+    "enabled": true,
+    "weights": {
+      "chest": 0.2,
+      "waist": 0.3,
+      "hip": 0.2,
+      "shoulder": 0.1
+    },
+    "tolerance_cm": 5
+  },
+  "feedback_adjusted": {
+    "enabled": true,
+    "adjustment_factor": 1,
+    "min_feedback_count": 3
+  },
+  "collaborative": {
+    "enabled": false,
+    "min_similar_users": 5
+  }
+}

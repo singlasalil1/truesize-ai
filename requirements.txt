@@ -1,0 +1,24 @@
+# FastAPI and web framework
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.0
+
+# Database
+sqlalchemy==2.0.23
+
+# Web scraping
+requests==2.31.0
+beautifulsoup4==4.12.2
+lxml==4.9.3
+html5lib==1.1
+playwright==1.40.0
+playwright-stealth==2.0.3
+
+# Temporal workflow
+temporalio==1.4.0
+
+# Utilities
+python-dotenv==1.0.0
+
+# Future integrations (uncomment when ready)
+# kafka-python==2.0.2  # Kafka integration

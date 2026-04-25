@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrueSize Intelligence Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+        }
+
+        .card h3 {
+            font-size: 0.9em;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        .metric-value {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-active {
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .status-inactive {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .algorithm-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .algorithm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .algorithm-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #334155;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle.active {
+            background: #6366f1;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle.active .toggle-slider {
+            transform: translateX(30px);
+        }
+
+        .param-control {
+            margin: 15px 0;
+        }
+
+        .param-label {
+            display: block;
+            font-size: 0.9em;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #334155;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 1em;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #e2e8f0;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #334155;
+        }
+
+        .live-badge {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .perf-item {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #6366f1;
+        }
+
+        .perf-label {
+            font-size: 0.85em;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .perf-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #e2e8f0;
+        }
+
+        .save-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-left: 10px;
+            transition: all 0.3s;
+        }
+
+        .save-status.success {
+            background: #10b981;
+            color: white;
+        }
+
+        .save-status.error {
+            background: #ef4444;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 TrueSize Intelligence Dashboard</h1>
+            <p>Monitor and optimize the recommendation engine in real-time</p>
+        </header>
+
+        <button class="btn btn-primary" onclick="refreshData()" style="margin-bottom: 20px;">
+            🔄 Refresh Data
+        </button>
+
+        <!-- Live Performance Metrics -->
+        <h2 class="section-title">
+            📊 Live Performance 
+            <span class="live-badge">
+                <span class="status-indicator status-active"></span>
+                LIVE
+            </span>
+        </h2>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Accuracy Rate</h3>
+                <div class="metric-value" id="accuracy-rate">-</div>
+                <div class="metric-label">Recommendations matching user selection</div>
+            </div>
+
+            <div class="card">
+                <h3>Total Recommendations</h3>
+                <div class="metric-value" id="total-recs">-</div>
+                <div class="metric-label">All time</div>
+            </div>
+
+            <div class="card">
+                <h3>Confidence Score</h3>
+                <div class="metric-value" id="avg-confidence">-</div>
+                <div class="metric-label">Average confidence level</div>
+            </div>
+
+            <div class="card">
+                <h3>Active Users</h3>
+                <div class="metric-value" id="active-users">-</div>
+                <div class="metric-label">With measurements saved</div>
+            </div>
+        </div>
+
+        <!-- Algorithm Performance -->
+        <div class="card" style="margin-bottom: 30px;">
+            <h3>Algorithm Usage Distribution</h3>
+            <div class="chart-container">
+                <canvas id="algorithmChart"></canvas>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Confidence Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="confidenceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Feedback Breakdown</h3>
+                <div class="chart-container">
+                    <canvas id="feedbackChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Algorithm Parameters Tuning -->
+        <h2 class="section-title">
+            ⚙️ Algorithm Parameters
+            <span id="save-status" class="save-status" style="display: none;"></span>
+        </h2>
+
+        <div id="parameters-container">
+            <div class="loading" style="text-align: center; padding: 40px; color: #64748b;">
+                Loading parameters...
+            </div>
+        </div>
+
+        <!-- Real-time Performance Details -->
+        <h2 class="section-title">📈 Performance Details</h2>
+
+        <div id="performance-details" class="performance-grid">
+            <!-- Populated by JavaScript -->
+        </div>
+
+    </div>
+
+    <script>
+        let algorithmChart, confidenceChart, feedbackChart;
+        let currentParams = {};
+
+        // Load all data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshData();
+            
+            // Auto-refresh every 5 seconds
+            setInterval(refreshData, 5000);
+        });
+
+        async function refreshData() {
+            await Promise.all([
+                loadPerformanceMetrics(),
+                loadParameters()
+            ]);
+        }
+
+        async function loadPerformanceMetrics() {
+            try {
+                const data = await fetch('/api/v1/engine/performance').then(r => r.json());
+
+                // Update key metrics
+                document.getElementById('accuracy-rate').textContent = 
+                    data.accuracy.rate ? `${data.accuracy.rate}%` : '0%';
+                
+                document.getElementById('total-recs').textContent = 
+                    data.total_recommendations.toLocaleString();
+                
+                // Calculate average confidence
+                const confDist = data.confidence_distribution;
+                const totalConf = confDist.high + confDist.medium + confDist.low;
+                const avgConf = totalConf > 0 
+                    ? ((confDist.high * 0.9 + confDist.medium * 0.65 + confDist.low * 0.35) / totalConf)
+                    : 0;
+                document.getElementById('avg-confidence').textContent = 
+                    `${(avgConf * 100).toFixed(1)}%`;
+                
+                // Active users (placeholder - need to count from user_measurements table)
+                document.getElementById('active-users').textContent = '0';
+
+                // Update algorithm usage chart
+                updateAlgorithmChart(data.algorithm_usage);
+
+                // Update confidence distribution chart
+                updateConfidenceChart(data.confidence_distribution);
+
+                // Update feedback chart
+                updateFeedbackChart(data.feedback_breakdown);
+
+                // Update performance details
+                updatePerformanceDetails(data);
+
+            } catch (error) {
+                console.error('Error loading performance metrics:', error);
+            }
+        }
+
+        function updateAlgorithmChart(usage) {
+            const ctx = document.getElementById('algorithmChart');
+            if (algorithmChart) {
+                algorithmChart.destroy();
+            }
+
+            const labels = Object.keys(usage);
+            const values = Object.values(usage);
+
+            algorithmChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.map(l => l.replace('_', ' ').toUpperCase()),
+                    datasets: [{
+                        label: 'Usage Count',
+                        data: values,
+                        backgroundColor: [
+                            '#6366f1',
+                            '#8b5cf6',
+                            '#ec4899',
+                            '#f59e0b'
+                        ],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateConfidenceChart(distribution) {
+            const ctx = document.getElementById('confidenceChart');
+            if (confidenceChart) {
+                confidenceChart.destroy();
+            }
+
+            confidenceChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High (>80%)', 'Medium (50-80%)', 'Low (<50%)'],
+                    datasets: [{
+                        data: [distribution.high, distribution.medium, distribution.low],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                        borderWidth: 2,
+                        borderColor: '#1e293b'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateFeedbackChart(breakdown) {
+            const ctx = document.getElementById('feedbackChart');
+            if (feedbackChart) {
+                feedbackChart.destroy();
+            }
+
+            feedbackChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Tight', 'Perfect', 'Loose'],
+                    datasets: [{
+                        label: 'Feedback Count',
+                        data: [breakdown.tight || 0, breakdown.perfect || 0, breakdown.loose || 0],
+                        backgroundColor: ['#ef4444', '#10b981', '#f59e0b'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updatePerformanceDetails(data) {
+            const container = document.getElementById('performance-details');
+            
+            container.innerHTML = `
+                <div class="perf-item">
+                    <div class="perf-label">Correct Predictions</div>
+                    <div class="perf-value">${data.accuracy.correct}</div>
+                </div>
+                <div class="perf-item">
+                    <div class="perf-label">Total Checks</div>
+                    <div class="perf-value">${data.accuracy.total_checks}</div>
+                </div>
+                <div class="perf-item">
+                    <div class="perf-label">Total Feedback</div>
+                    <div class="perf-value">${data.total_feedback || 0}</div>
+                </div>
+                <div class="perf-item">
+                    <div class="perf-label">Perfect Fits</div>
+                    <div class="perf-value">${data.feedback_breakdown.perfect || 0}</div>
+                </div>
+            `;
+        }
+
+        async function loadParameters() {
+            try {
+                const data = await fetch('/api/v1/engine/parameters').then(r => r.json());
+                currentParams = data.parameters;
+                
+                displayParameters(currentParams);
+                
+            } catch (error) {
+                console.error('Error loading parameters:', error);
+            }
+        }
+
+        function displayParameters(params) {
+            const container = document.getElementById('parameters-container');
+            
+            let html = '';
+
+            // Exact Match Algorithm
+            html += `
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-name">🎯 Exact Match Algorithm</div>
+                        <div class="toggle ${params.exact_match.enabled ? 'active' : ''}" 
+                             onclick="toggleAlgorithm('exact_match')" 
+                             id="toggle-exact_match">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="param-control">
+                        <label class="param-label">
+                            Tolerance (cm): 
+                            <span id="val-exact-tolerance">${params.exact_match.tolerance_cm}</span>
+                        </label>
+                        <input type="range" 
+                               min="1" 
+                               max="10" 
+                               step="0.5" 
+                               value="${params.exact_match.tolerance_cm}"
+                               oninput="updateParamValue('exact_match', 'tolerance_cm', this.value)"
+                               id="slider-exact-tolerance">
+                    </div>
+                </div>
+            `;
+
+            // Weighted Match Algorithm
+            html += `
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-name">⚖️ Weighted Match Algorithm</div>
+                        <div class="toggle ${params.weighted_match.enabled ? 'active' : ''}" 
+                             onclick="toggleAlgorithm('weighted_match')"
+                             id="toggle-weighted_match">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="param-control">
+                        <label class="param-label">
+                            Tolerance (cm): 
+                            <span id="val-weighted-tolerance">${params.weighted_match.tolerance_cm}</span>
+                        </label>
+                        <input type="range" 
+                               min="1" 
+                               max="15" 
+                               step="0.5" 
+                               value="${params.weighted_match.tolerance_cm}"
+                               oninput="updateParamValue('weighted_match', 'tolerance_cm', this.value)"
+                               id="slider-weighted-tolerance">
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 0.9em; color: #94a3b8; margin-bottom: 10px;">Measurement Weights:</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label class="param-label">Chest: <span id="val-weight-chest">${params.weighted_match.weights.chest}</span></label>
+                                <input type="range" min="0" max="1" step="0.1" 
+                                       value="${params.weighted_match.weights.chest}"
+                                       oninput="updateWeightValue('chest', this.value)">
+                            </div>
+                            <div>
+                                <label class="param-label">Waist: <span id="val-weight-waist">${params.weighted_match.weights.waist}</span></label>
+                                <input type="range" min="0" max="1" step="0.1" 
+                                       value="${params.weighted_match.weights.waist}"
+                                       oninput="updateWeightValue('waist', this.value)">
+                            </div>
+                            <div>
+                                <label class="param-label">Hip: <span id="val-weight-hip">${params.weighted_match.weights.hip}</span></label>
+                                <input type="range" min="0" max="1" step="0.1" 
+                                       value="${params.weighted_match.weights.hip}"
+                                       oninput="updateWeightValue('hip', this.value)">
+                            </div>
+                            <div>
+                                <label class="param-label">Shoulder: <span id="val-weight-shoulder">${params.weighted_match.weights.shoulder}</span></label>
+                                <input type="range" min="0" max="1" step="0.1" 
+                                       value="${params.weighted_match.weights.shoulder}"
+                                       oninput="updateWeightValue('shoulder', this.value)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Feedback Adjusted Algorithm
+            html += `
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-name">🔄 Feedback-Adjusted Algorithm</div>
+                        <div class="toggle ${params.feedback_adjusted.enabled ? 'active' : ''}" 
+                             onclick="toggleAlgorithm('feedback_adjusted')"
+                             id="toggle-feedback_adjusted">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="param-control">
+                        <label class="param-label">
+                            Adjustment Factor: 
+                            <span id="val-feedback-factor">${params.feedback_adjusted.adjustment_factor}</span>
+                        </label>
+                        <input type="range" 
+                               min="0.5" 
+                               max="2" 
+                               step="0.1" 
+                               value="${params.feedback_adjusted.adjustment_factor}"
+                               oninput="updateParamValue('feedback_adjusted', 'adjustment_factor', this.value)"
+                               id="slider-feedback-factor">
+                    </div>
+                    <div class="param-control">
+                        <label class="param-label">Min Feedback Count</label>
+                        <input type="number" 
+                               min="1" 
+                               max="10" 
+                               value="${params.feedback_adjusted.min_feedback_count}"
+                               onchange="updateParamValue('feedback_adjusted', 'min_feedback_count', parseInt(this.value))"
+                               style="width: 100px;">
+                    </div>
+                </div>
+            `;
+
+            // Collaborative Algorithm
+            html += `
+                <div class="algorithm-card">
+                    <div class="algorithm-header">
+                        <div class="algorithm-name">👥 Collaborative Filtering</div>
+                        <div class="toggle ${params.collaborative.enabled ? 'active' : ''}" 
+                             onclick="toggleAlgorithm('collaborative')"
+                             id="toggle-collaborative">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="param-control">
+                        <label class="param-label">Min Similar Users</label>
+                        <input type="number" 
+                               min="1" 
+                               max="20" 
+                               value="${params.collaborative.min_similar_users}"
+                               onchange="updateParamValue('collaborative', 'min_similar_users', parseInt(this.value))"
+                               style="width: 100px;">
+                    </div>
+                    <div style="color: #f59e0b; font-size: 0.9em; margin-top: 10px;">
+                        ⚠️ Requires sufficient user data to be effective
+                    </div>
+                </div>
+            `;
+
+            html += `
+                <div style="margin-top: 30px; text-align: center;">
+                    <button class="btn btn-primary" onclick="saveParameters()">
+                        💾 Save All Parameters
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetParameters()">
+                        🔄 Reset to Defaults
+                    </button>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function toggleAlgorithm(algoName) {
+            currentParams[algoName].enabled = !currentParams[algoName].enabled;
+            
+            // Update UI
+            const toggle = document.getElementById(`toggle-${algoName}`);
+            if (currentParams[algoName].enabled) {
+                toggle.classList.add('active');
+            } else {
+                toggle.classList.remove('active');
+            }
+            
+            // Auto-save
+            saveParameters();
+        }
+
+        function updateParamValue(algoName, paramName, value) {
+            const numValue = parseFloat(value);
+            currentParams[algoName][paramName] = numValue;
+            
+            // Update display
+            const displayId = `val-${algoName.replace('_', '-')}-${paramName.replace('_', '-')}`;
+            const displayElem = document.getElementById(displayId);
+            if (displayElem) {
+                displayElem.textContent = numValue;
+            }
+        }
+
+        function updateWeightValue(measurementName, value) {
+            const numValue = parseFloat(value);
+            currentParams.weighted_match.weights[measurementName] = numValue;
+            
+            // Update display
+            const displayElem = document.getElementById(`val-weight-${measurementName}`);
+            if (displayElem) {
+                displayElem.textContent = numValue;
+            }
+        }
+
+        async function saveParameters() {
+            const statusElem = document.getElementById('save-status');
+            statusElem.style.display = 'inline-block';
+            statusElem.textContent = 'Saving...';
+            statusElem.className = 'save-status';
+            
+            try {
+                const response = await fetch('/api/v1/engine/parameters', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        parameters: currentParams
+                    })
+                });
+                
+                if (response.ok) {
+                    statusElem.textContent = '✅ Saved';
+                    statusElem.className = 'save-status success';
+                    
+                    setTimeout(() => {
+                        statusElem.style.display = 'none';
+                    }, 3000);
+                } else {
+                    throw new Error('Save failed');
+                }
+                
+            } catch (error) {
+                console.error('Error saving parameters:', error);
+                statusElem.textContent = '❌ Save Failed';
+                statusElem.className = 'save-status error';
+            }
+        }
+
+        async function resetParameters() {
+            if (!confirm('Reset all parameters to default values?')) {
+                return;
+            }
+            
+            // Default parameters
+            const defaults = {
+                exact_match: {
+                    enabled: true,
+                    tolerance_cm: 3.0
+                },
+                weighted_match: {
+                    enabled: true,
+                    weights: {
+                        chest: 0.4,
+                        waist: 0.3,
+                        hip: 0.2,
+                        shoulder: 0.1
+                    },
+                    tolerance_cm: 5.0
+                },
+                feedback_adjusted: {
+                    enabled: true,
+                    adjustment_factor: 1.0,
+                    min_feedback_count: 3
+                },
+                collaborative: {
+                    enabled: false,
+                    min_similar_users: 5
+                }
+            };
+            
+            currentParams = defaults;
+            await saveParameters();
+            displayParameters(currentParams);
+        }
+
+        function updatePerformanceDetails(data) {
+            // Additional performance details can be added here
+            // For example: per-brand accuracy, per-category performance, etc.
+        }
+    </script>
+</body>
+</html>
